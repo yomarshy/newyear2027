@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy New Year 2027</title>
+<meta name="claude:search" content="An elegant animated New Year 2027 greeting card. Gold dust gathers into a serif 3D year inside a slowly turning ring, with trailing fireworks on a midnight sky. Tap to launch more.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#070b1f;--ivory:#f6ecd9;--gold:#e6c687;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--night);color:var(--ivory);font-family:"Cormorant Garamond",Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+.msg{position:fixed;left:0;right:0;pointer-events:none;padding:0 28px;animation:in 2.4s ease both}
+header{top:9%}
+h1{margin:0;font:400 clamp(3rem,13vw,6rem)/1.25 "Great Vibes",cursive;color:var(--gold);text-shadow:0 0 30px #e6c68755}
+footer{bottom:calc(5% + env(safe-area-inset-bottom,0px));font-size:clamp(1.1rem,4.8vw,1.5rem);animation-delay:1.6s}
+footer p{margin:0 auto;max-width:28ch;font-style:italic;line-height:1.5}
+footer div{margin-top:14px;padding-top:12px;font-weight:500;color:var(--gold);background:linear-gradient(90deg,transparent,var(--gold),transparent) top/120px 1px no-repeat}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}}
+</style>
+</head>
+<body>
+<header class="msg"><h1>Happy New Year</h1></header>
+<footer class="msg"><p>May the year ahead bring you quiet joys, good health and dreams fulfilled.</p><div>With warm wishes, Suriya</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+function start(){
+if(!window.THREE)return;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.autoClear=false;
+document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,1,1000);C.position.z=120;
+const veil=new THREE.Scene(),flat=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+veil.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({color:0x070b1f,transparent:true,opacity:.24,depthWrite:false})));
+
+const d=document.createElement('canvas');d.width=d.height=64;
+const g=d.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+gr.addColorStop(0,'#fff');gr.addColorStop(.25,'#ffffffaa');gr.addColorStop(1,'#fff0');
+g.fillStyle=gr;g.fillRect(0,0,64,64);
+const dot=new THREE.CanvasTexture(d);
+function cloud(a,color,size,opacity){
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(a,3));
+  const p=new THREE.Points(geo,new THREE.PointsMaterial({color,size,opacity,map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  S.add(p);return p;
+}
+const fill=(n,f)=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(f(),i*3);return a};
+const stars=cloud(fill(500,()=>[(Math.random()-.5)*300,(Math.random()-.5)*240,-80-Math.random()*80]),0xaab4e8,1.1,.7);
+
+const t=document.createElement('canvas');t.width=500;t.height=180;
+const x=t.getContext('2d');
+x.font='500 180px "Cormorant Garamond",Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+x.fillText('2027',250,95,480);
+const px=x.getImageData(0,0,500,180).data,target=[];
+for(let j=0;j<180;j+=3)for(let i=0;i<500;i+=3)
+  if(px[(j*500+i)*4+3]>128)target.push((i-250)*.16,(90-j)*.16,(Math.random()-.5)*2);
+const pos=new Float32Array(target.length).map(()=>(Math.random()-.5)*200);
+const year=cloud(pos,0xffe2a8,.85,.8);
+const ring=cloud(fill(900,()=>{const a=Math.random()*6.283,r=44+(Math.random()-.5)*5;return[Math.cos(a)*r,(Math.random()-.5)*1.5,Math.sin(a)*r]}),0xe6c687,.8,.55);
+ring.rotation.x=.28;
+
+const tones=[0xffd98a,0xfff1d0,0xf2b7a0,0xbcd0ff],bursts=[];
+function burst(bx,by){
+  const v=[];
+  for(let i=0;i<130;i++){
+    const u=Math.random()*2-1,a=Math.random()*6.283,r=Math.sqrt(1-u*u),s=.55+Math.random()*.12;
+    v.push([r*Math.cos(a)*s,u*s,r*Math.sin(a)*s]);
+  }
+  bursts.push({p:cloud(fill(130,()=>[bx,by,-15]),tones[Math.random()*4|0],1.2,1),v,life:1});
+}
+let w=50,h=50;
+function size(){
+  R.setSize(innerWidth,innerHeight);R.setClearColor(0x070b1f);R.clear();
+  C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();
+  h=Math.tan(C.fov*Math.PI/360)*C.position.z;w=h*C.aspect;
+  const s=Math.min(1,w*1.75/74);year.scale.setScalar(s);ring.scale.setScalar(s);
+}
+addEventListener('resize',size);size();
+R.domElement.addEventListener('pointerdown',e=>burst((e.clientX/innerWidth*2-1)*w,(1-e.clientY/innerHeight*2)*h));
+
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let next=2500,last=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  const k=Math.min((now-last)/16.7,3);last=now;
+  for(let i=0;i<pos.length;i++)pos[i]+=(target[i]-pos[i])*(calm?1:.018*k);
+  year.geometry.attributes.position.needsUpdate=true;
+  if(!calm){
+    year.rotation.y=Math.sin(now/3200)*.16;ring.rotation.y=now/9000;stars.material.opacity=.55+Math.sin(now/1400)*.15;
+    if(now>next){burst((Math.random()-.5)*w*1.5,h*(.05+Math.random()*.6));next=now+1500+Math.random()*1400}
+  }
+  for(let b=bursts.length-1;b>=0;b--){
+    const f=bursts[b],a=f.p.geometry.attributes.position;
+    f.v.forEach((v,i)=>{v[0]*=.972;v[1]=v[1]*.972-.0045*k;v[2]*=.972;
+      for(let c=0;c<3;c++)a.array[i*3+c]+=v[c]*k});
+    a.needsUpdate=true;f.life-=.007*k;f.p.material.opacity=Math.max(f.life,0);
+    if(f.life<=0){S.remove(f.p);f.p.geometry.dispose();f.p.material.dispose();bursts.splice(b,1)}
+  }
+  R.render(veil,flat);R.render(S,C);
+}
+requestAnimationFrame(loop);
+}
+(document.fonts?document.fonts.load('500 180px "Cormorant Garamond"'):Promise.resolve()).then(start,start);
+</script>
+</body>
+</html>
